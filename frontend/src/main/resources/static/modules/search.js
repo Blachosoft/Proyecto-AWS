@@ -78,12 +78,14 @@ async function populateCategories() {
   }
 }
 
+const PRODUCTS_OPTS = { baseUrl: window.KIRO_PRODUCTS_API_BASE_URL ?? "" };
+
 async function loadProducts() {
   if (cachedProducts.length > 0) {
     return cachedProducts;
   }
 
-  const products = await apiFetch("/api/products");
+  const products = await apiFetch("/api/products", PRODUCTS_OPTS);
   cachedProducts = (Array.isArray(products) ? products : []).map(normalizeProduct);
   return cachedProducts;
 }

@@ -19,14 +19,14 @@ function getToken() {
     return localStorage.getItem(TOKEN_KEY);
 }
 
-const API_BASE = window.KIRO_BACKEND_API_BASE_URL || "";
+const PRODUCTS_BASE = window.KIRO_PRODUCTS_API_BASE_URL ?? "";
 
 async function validarToken() {
     const token = getToken();
     if (!token) return false;
 
     try {
-        const response = await fetch(`${API_BASE}/api/products`, {
+        const response = await fetch(`${PRODUCTS_BASE}/api/products`, {
             method: "GET",
             headers: { "Authorization": `Bearer ${token}` }
         });
@@ -58,7 +58,7 @@ loginForm.addEventListener("submit", async (e) => {
     try {
         clearToken();
 
-        const response = await fetch(`${API_BASE}/api/auth`, {
+        const response = await fetch(`/auth`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ usuario, contrasena })

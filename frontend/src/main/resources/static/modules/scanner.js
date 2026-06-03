@@ -81,9 +81,10 @@ async function lookupBarcode(barcode) {
 
   clearError();
 
+  const productsOpts = { baseUrl: window.KIRO_PRODUCTS_API_BASE_URL ?? "" };
   let data;
   try {
-    data = await apiFetch(`/api/products/search?barcode=${encodeURIComponent(barcode)}`);
+    data = await apiFetch(`/api/products/search?barcode=${encodeURIComponent(barcode)}`, productsOpts);
   } catch {
     showError("Barcode lookup failed. Try again.");
     // Retain the entered value — do not clear the input

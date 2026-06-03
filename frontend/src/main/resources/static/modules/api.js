@@ -38,8 +38,9 @@ export class ApiError extends Error {
  */
 export async function apiFetch(path, options = {}) {
   const token = getToken();
+  const baseUrl = options.baseUrl !== undefined ? options.baseUrl : BACKEND_API_BASE_URL;
   const url = path.startsWith("/api/")
-    ? `${BACKEND_API_BASE_URL}${path}`
+    ? `${baseUrl}${path}`
     : path;
 
   const headers = {

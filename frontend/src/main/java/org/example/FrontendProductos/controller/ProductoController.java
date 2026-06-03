@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/productos")
 public class ProductoController {
 
     private final ProductoService productoService;
@@ -25,7 +24,11 @@ public class ProductoController {
         this.productoService = productoService;
     }
 
-    @GetMapping
+    // -------------------------------------------------------------------------
+    // Admin endpoints (/productos) — used by productos.html
+    // -------------------------------------------------------------------------
+
+    @GetMapping("/productos")
     public ResponseEntity<ProductoResponse> listar(
             @RequestParam(defaultValue = "") String nombre,
             @RequestParam(defaultValue = "") String subcategoria,
@@ -51,7 +54,7 @@ public class ProductoController {
         ));
     }
 
-    @PostMapping
+    @PostMapping("/productos")
     public ResponseEntity<?> crear(@Valid @RequestBody ProductoRequest request) {
         Producto creado = productoService.crear(request);
         return ResponseEntity.status(201).body(Map.of(
@@ -59,7 +62,8 @@ public class ProductoController {
                 "producto", creado
         ));
     }
-    @PatchMapping("/{id}/estado")
+
+    @PatchMapping("/productos/{id}/estado")
     public ResponseEntity<?> cambiarEstado(@PathVariable Long id) {
         Producto actualizado = productoService.cambiarEstado(id);
         return ResponseEntity.ok(Map.of(
@@ -68,7 +72,7 @@ public class ProductoController {
         ));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/productos/{id}")
     public ResponseEntity<?> actualizar(@PathVariable Long id, @Valid @RequestBody ProductoRequest request) {
         Producto actualizado = productoService.actualizar(id, request);
         return ResponseEntity.ok(Map.of(
@@ -77,7 +81,7 @@ public class ProductoController {
         ));
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/productos/{id}")
     public ResponseEntity<?> eliminar(@PathVariable Long id) {
         Producto eliminado = productoService.eliminar(id);
         return ResponseEntity.ok(Map.of(
@@ -85,6 +89,34 @@ public class ProductoController {
                 "producto", eliminado
         ));
     }
+
+    // -------------------------------------------------------------------------
+    // POS endpoints (/api/products) — used by pos.html (search.js, scanner.js)
+    // -------------------------------------------------------------------------
+
+    @GetMapping("/api/products")
+    public ResponseEntity<List<Producto>> apiListarActivos() {
+        return ResponseEntity.ok(productoService.listar(null, null, "activo"));
+    }
+
+    @GetMapping("/api/products/search")
+    public ResponseEntity<List<Producto>> apiBuscar(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String barcode
+    ) {
+        if (barcode != null && !barcode.isBlank()) {
+            List<Producto> todos = productoService.listar(null, null, "activo");
+            List<Producto> resultado = todos.stream()
+                    .filter(p -> String.valueOf(p.getId()).equals(barcode) || p.getNombre().equalsIgnoreCase(barcode))
+                    .toList();
+            return ResponseEntity.ok(resultado);
+        }
+        return ResponseEntity.ok(productoService.listar(name, null, "activo"));
+    }
+
+    // -------------------------------------------------------------------------
+    // Exception handlers
+    // -------------------------------------------------------------------------
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<?> handleValidationErrors(MethodArgumentNotValidException ex) {

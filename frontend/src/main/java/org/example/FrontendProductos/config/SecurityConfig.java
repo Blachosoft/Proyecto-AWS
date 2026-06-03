@@ -41,6 +41,7 @@ public class SecurityConfig {
                                         "/modules/**",
                                         "/tests/**",
                                         "/auth",
+                                        "/config.js",
                                         "/favicon.ico"
                                 ).permitAll()
                         .anyRequest().authenticated()
