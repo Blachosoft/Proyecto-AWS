@@ -111,7 +111,7 @@ function buildSearchPath(name, category) {
 
 function matchesQuery(product, query) {
   const needle = query.toLowerCase();
-  return [product.nombre, product.subcategoria, String(product.id)]
+  return [product.nombre, product.subcategoria]
     .filter(Boolean)
     .some((value) => String(value).toLowerCase().includes(needle));
 }
